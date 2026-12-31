@@ -159,7 +159,7 @@
   <figure class="share-card" id="share-card" hidden></figure>
 
   <p class="note">
-    뽑은 말씀은 이 기기 브라우저에 저장되어 다시 열어도 같이 보여요.<br>
+    버튼을 누를 때마다 말씀이 무작위로 뽑혀요.<br>
     본문은 개역개정입니다.
   </p>
 </main>
@@ -198,7 +198,6 @@
     { ref: "시편 118:24", text: "이날은 여호와께서 정하신 날이라 우리가 이날에 즐거워하고 기뻐하리로다" }
   ];
 
-  const KEY = "verse2027-pick";
   const $ = (id) => document.getElementById(id);
   const shareCard = $("share-card");
   let current = null;
@@ -220,7 +219,6 @@
 
   function pick() {
     const i = Math.floor(Math.random() * VERSES.length);
-    localStorage.setItem(KEY, String(i));
     show(VERSES[i]);
   }
 
@@ -308,9 +306,6 @@
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   });
 
-  // Restore the last drawn verse on this browser
-  const saved = localStorage.getItem(KEY);
-  if (saved !== null && VERSES[Number(saved)]) show(VERSES[Number(saved)]);
 
   // Load the glyphs of every verse up front so a drawn verse never flashes in a fallback font
   if (document.fonts) document.fonts.load('400 24px "Gowun Batang"', VERSES.map((v) => v.text + v.ref).join("")).catch(() => {});
