@@ -60,32 +60,36 @@
     background: var(--sheet);
     border-radius: 2px;
     box-shadow: var(--lift);
+    transition: box-shadow .3s ease;
   }
-  h1 { margin: 0; font: 400 16px/1.5 var(--serif); }
+  /* Before the draw there is no sheet yet, only the box on the desk: the drawn slip becomes the sheet */
+  .card:has(.placeholder:not([hidden])) { background: none; box-shadow: none; }
+  h1 { position: relative; z-index: 2; margin: 0; font: 400 16px/1.5 var(--serif); }
 
   /* The invitation and the verse share one slot; the hint and the reference share the caption below it */
   .placeholder, .verse { margin: auto 0 0; padding-top: 64px; }
+  .placeholder { padding-top: 40px; }
   .lead { margin: 0; font: 400 clamp(27px, 7.7vw, 34px)/1.5 var(--serif); letter-spacing: -.02em; }
   .verse {
     font: 400 clamp(22px, 6.4vw, 28px)/1.7 var(--serif); letter-spacing: -.01em;
     text-wrap-style: pretty;
-    animation: rise .7s ease .1s both;
+    animation: rise .22s ease-out both;
   }
   .hint, .ref { margin: 18px 0 0; color: var(--sub); }
-  .ref { font-family: var(--serif); animation: rise .7s ease .3s both; }
+  .ref { font-family: var(--serif); animation: rise .22s ease-out both; }
   @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-  /* Bible ribbon marker: peeks out at first, drops to full length once a verse is drawn */
+  /* Bible ribbon marker: waits on the slip in the box, then drops onto the sheet as it is drawn */
   .ribbon {
-    position: absolute; top: 0; right: var(--pad);
+    position: absolute; z-index: 2; top: 0; right: var(--pad);
     width: 9px; height: 104px;
     background: var(--ribbon);
     clip-path: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - 6px));
-    transform: translateY(-48px);
-    transition: transform .8s cubic-bezier(.2, .7, .2, 1);
+    transform: translateY(-100%);
+    transition: transform .3s cubic-bezier(.2, .7, .2, 1) .5s;
     pointer-events: none;
   }
-  .placeholder[hidden] ~ .ribbon { transform: none; }
+  .drawing ~ .ribbon, .placeholder[hidden] ~ .ribbon { transform: none; }
 
   button {
     margin: 0; border: 0; background: none; color: inherit;
@@ -93,31 +97,80 @@
     -webkit-tap-highlight-color: transparent;
   }
   button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-  /* The draw box: tap it to pull one slip out */
+  /* The draw box: a small jointed wooden box packed with slips. Everything sits on one
+     300 x 244 scene, so the box spans the text column and scales with it. */
   .tong {
-    position: relative; display: block; width: 180px; height: 150px;
-    margin: 34px auto 0; padding: 0;
+    position: relative; z-index: 1; display: block; width: 100%;
+    margin: 14px 0 0; padding: 0;
+    touch-action: manipulation;
   }
-  .tong .body {
-    position: absolute; left: 14px; bottom: 0; width: 152px; height: 96px;
-    background: var(--ink); border-radius: 6px 6px 12px 12px;
-    box-shadow: var(--lift);
+  .tong svg { display: block; width: 100%; height: auto; overflow: visible; }
+  /* Its own layer, so the wood grain is painted once and not again on every frame of the draw */
+  .tong .front { position: absolute; top: 0; left: 0; will-change: transform; }
+  .tong i, .tong .slip {
+    position: absolute;
+    left: calc(var(--x) / 300 * 100%); top: calc(var(--y) / 244 * 100%);
+    box-shadow: 0 0 0 .5px rgba(74, 60, 42, .18), 1px 1px 5px rgba(42, 34, 22, .3);
   }
-  .tong .lid {
-    position: absolute; left: 0; top: 40px; width: 180px; height: 22px;
-    background: var(--ink); border-radius: 4px;
+  /* A packed slip: lit at the top, sinking into the dark of the box */
+  .tong i {
+    width: 17.7%; height: 41%; border-radius: 1.5px 1.5px 0 0;
+    background:
+      linear-gradient(100deg, rgba(74, 60, 42, 0) 55%, rgba(74, 60, 42, .1)),
+      linear-gradient(#f7f3ea 14%, #d8cdbb 36%, #8f816d 60%, #483e32 86%);
+    transform: translateY(0) rotate(calc(var(--r) * 1deg)) skewY(calc(var(--k) * 1deg));
+    transform-origin: 50% 100%;
   }
+  /* The slip that comes out: the same paper as the sheet, with the ribbon already on it */
   .tong .slip {
-    position: absolute; left: 56px; top: 4px; width: 68px; height: 46px;
-    background: var(--sheet); border-radius: 2px;
-    box-shadow: 0 1px 2px rgba(42, 41, 38, .2);
-    transform: rotate(-5deg);
-    transition: transform .5s cubic-bezier(.2, .7, .2, 1);
+    z-index: 0; width: 18.7%; height: 43%; border-radius: 1.5px;
+    background: var(--sheet);
+    transform: translateY(0) rotate(3deg) scale(1);
+    transition: transform .25s cubic-bezier(.2, .7, .2, 1);
+    will-change: transform;
   }
-  .tong:hover .slip, .tong:focus-visible .slip { transform: translateY(-10px) rotate(-5deg); }
-  .tong:active .slip { transform: translateY(-14px) rotate(-3deg); }
+  .tong .slip::before, .tong .slip::after { content: ""; position: absolute; }
+  .tong .slip::before {
+    top: 0; right: 0; bottom: 0; left: 0;
+    background: linear-gradient(100deg, rgba(74, 60, 42, 0) 55%, rgba(74, 60, 42, .09));
+  }
+  .tong .slip::after {
+    top: 0; right: 15%; width: 9%; height: 32%;
+    background: var(--ribbon);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - 3px));
+  }
+  .tong:active .slip, .tong:focus-visible .slip { transform: translateY(-9%) rotate(2deg) scale(1); }
+  @media (hover: hover) { .tong:hover .slip { transform: translateY(-9%) rotate(2deg) scale(1); } }
   .tong:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; border-radius: 4px; }
-  .tong-label { margin: 10px 0 0; text-align: center; color: var(--sub); font-size: 14px; }
+  /* Burned into the front board */
+  .tong-label {
+    position: absolute; top: 72.8%; left: 0; right: 0;
+    transform: translateY(-50%);
+    color: var(--ink); font: 400 16px/1.4 var(--serif); letter-spacing: .04em; text-align: center;
+    text-shadow: 0 1px 0 rgba(255, 250, 238, .5);
+  }
+
+  /* The draw, about .8s from tap to verse: the words step back, the slip leaves the box,
+     comes up to the eye until it fills the card, and the verse settles on it */
+  .lead, .hint { transition: opacity .2s ease; }
+  .drawing .lead, .drawing .hint { opacity: 0; }
+  .drawing .slip { animation: pull .58s cubic-bezier(.4, 0, .2, 1) forwards; }
+  .drawing .slip::before, .drawing .slip::after { animation: clear .1s linear .34s forwards; }
+  .drawing .near { animation: nudge .37s ease-out; }
+  /* No 0% frame on purpose: the pull starts from wherever hover or press left the slip */
+  @keyframes pull {
+    64% {
+      transform: translateY(-96%) rotate(0deg) scale(1); z-index: 0;
+      animation-timing-function: cubic-bezier(.5, 0, .85, .5);
+    }
+    65% { z-index: 3; }
+    100% { transform: translateY(-96%) rotate(0deg) scale(10); z-index: 3; }
+  }
+  @keyframes clear { to { opacity: 0; } }
+  /* The slips on either side ride up a little with it, then drop back */
+  @keyframes nudge {
+    40% { transform: translateY(-3%) rotate(calc((var(--r) + var(--n)) * 1deg)) skewY(calc(var(--k) * 1deg)); }
+  }
 
   /* Redraw: a small text link, so the verse stays the strongest thing on screen */
   #draw {
@@ -162,13 +215,75 @@
     <h1>2027 말씀뽑기</h1>
     <div class="placeholder" id="placeholder">
       <p class="lead">한 해의 말씀을<br>하나 뽑아 보세요</p>
-      <p class="hint">통 안에서 말씀 한 장을 뽑아 보세요</p>
-      <button id="tong" class="tong" aria-label="뽑기 통에서 말씀 뽑기">
-        <span class="slip"></span>
-        <span class="body"></span>
-        <span class="lid"></span>
+      <button id="tong" class="tong">
+        <!-- Back layer: shadow on the desk, the dark inside, back and side rims -->
+        <svg viewBox="0 0 300 244" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="box-in" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#6f6150"/>
+              <stop offset=".5" stop-color="#41382d"/>
+              <stop offset="1" stop-color="#27221b"/>
+            </linearGradient>
+            <filter id="box-soft" x="-.1" y="-.25" width="1.2" height="1.5"><feGaussianBlur stdDeviation="6"/></filter>
+            <filter id="box-contact" x="-.05" y="-2" width="1.1" height="5"><feGaussianBlur stdDeviation="1.3"/></filter>
+          </defs>
+          <path d="M20 214 292 146 314 212 297 229H18Z" fill="#3a3024" fill-opacity=".34" filter="url(#box-soft)"/>
+          <path d="M13 221.5H287.5V225.5H14Z" fill="#2a2926" fill-opacity=".55" filter="url(#box-contact)"/>
+          <path d="M11.3 127 25.8 60.8H274.2L288.7 127Z" fill="url(#box-in)"/>
+          <path d="M11.3 127 25.8 60.8 32 127Z" fill="#17120b" fill-opacity=".3"/>
+          <path d="M288.7 127 274.2 60.8 268 127Z" fill="#efe0c6" fill-opacity=".1"/>
+          <path d="M1.3 126.3 17 60.8H25.8L11.3 126.3Z" fill="#d3c6b0"/>
+          <path d="M298.7 126.3 283 60.8H274.2L288.7 126.3Z" fill="#c5b69d"/>
+          <path d="M17 60.8 18 56.3H282L283 60.8Z" fill="#dacdb8"/>
+          <path d="M0 132 1.3 126.3 17 60.8 18 56.3H282L283 60.8 298.7 126.3 300 132" fill="none" stroke="#6d5a3d" stroke-opacity=".4" stroke-width=".6"/>
+        </svg>
+        <!-- Slips, back to front. x and y place the top-left corner on the scene; r leans, k turns, n is the nudge (deg) -->
+        <i style="--x:186;--y:44;--r:5;--k:0"></i>
+        <i style="--x:38;--y:52;--r:-6;--k:3"></i>
+        <i style="--x:80;--y:42;--r:3;--k:-4"></i>
+        <i style="--x:226;--y:55;--r:-3;--k:4"></i>
+        <i style="--x:60;--y:68;--r:4;--k:2"></i>
+        <i style="--x:208;--y:72;--r:7;--k:-4"></i>
+        <i style="--x:28;--y:76;--r:-4;--k:-3"></i>
+        <span class="slip" style="--x:146;--y:16"></span>
+        <i style="--x:38;--y:94;--r:-2;--k:3"></i>
+        <i class="near" style="--x:148;--y:91;--r:4;--k:-2;--n:3"></i>
+        <i class="near" style="--x:110;--y:86;--r:-5;--k:1;--n:-3"></i>
+        <!-- Front layer: shade behind the front rim, the rim, the jointed and grained front board -->
+        <svg class="front" viewBox="0 0 300 244" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="box-shade" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#27221b" stop-opacity="0"/>
+              <stop offset="1" stop-color="#27221b" stop-opacity=".62"/>
+            </linearGradient>
+            <linearGradient id="box-wood" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#d0c1a9"/>
+              <stop offset=".5" stop-color="#bfae92"/>
+              <stop offset="1" stop-color="#a18f73"/>
+            </linearGradient>
+            <linearGradient id="box-light" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#fff8ea" stop-opacity=".22"/>
+              <stop offset=".45" stop-color="#fff8ea" stop-opacity="0"/>
+              <stop offset="1" stop-color="#3a3024" stop-opacity=".14"/>
+            </linearGradient>
+            <!-- Long, thin streaks of noise read as straight wood grain -->
+            <filter id="box-grain" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+              <feTurbulence type="fractalNoise" baseFrequency=".006 .16" numOctaves="4" seed="8"/>
+              <feColorMatrix type="matrix" values="0 0 0 0 .33  0 0 0 0 .25  0 0 0 0 .16  1.7 0 0 0 -.66"/>
+              <feComposite operator="in" in2="SourceAlpha"/>
+            </filter>
+            <path id="box-board" d="M0 132H300L289.5 221.5Q289.3 223.3 287.5 223.3H12.5Q10.7 223.3 10.5 221.5Z"/>
+          </defs>
+          <path d="M288.7 126.5H11.3L15.6 107H284.4Z" fill="url(#box-shade)"/>
+          <path d="M0 132 1.3 126.3H298.7L300 132Z" fill="#e3d8c5"/>
+          <use href="#box-board" fill="url(#box-wood)"/>
+          <path d="M1.5 145H11.4L12.8 158.1H3.1ZM4.6 171.1H14.3L15.7 184.2H6.1ZM7.6 197.2H17.1L18.5 210.3H9.2ZM298.5 145H288.6L287.2 158.1H296.9ZM295.4 171.1H285.7L284.3 184.2H293.9ZM292.4 197.2H282.9L281.5 210.3H290.8Z" fill="#6d5a3d" fill-opacity=".34"/>
+          <use href="#box-board" fill="url(#box-light)"/>
+          <use href="#box-board" filter="url(#box-grain)" opacity=".5"/>
+          <path d="M.4 132.5H299.6" stroke="#fffaf0" stroke-opacity=".8" stroke-width=".9"/>
+        </svg>
+        <span class="tong-label">통을 눌러 뽑기</span>
       </button>
-      <p class="tong-label">통을 눌러 뽑기</p>
     </div>
     <p class="verse" id="verse" hidden></p>
     <p class="ref" id="ref" hidden></p>
@@ -244,11 +359,22 @@
   }
 
   function pick() {
-    const i = Math.floor(Math.random() * VERSES.length);
-    show(VERSES[i]);
+    // Never repeat the verse on screen, or a redraw would look like a dead button
+    const pool = VERSES.filter((v) => v !== current);
+    show(pool[Math.floor(Math.random() * pool.length)]);
   }
 
-  $("tong").addEventListener("click", pick);
+  // Tap on the box: CSS pulls the slip out first, then pick() turns it into the sheet.
+  // With reduced motion no animation is running, so the verse shows at once.
+  function pullSlip() {
+    const scene = $("placeholder");
+    if (scene.classList.contains("drawing")) return;
+    scene.classList.add("drawing");
+    const moves = scene.getAnimations ? scene.getAnimations({ subtree: true }) : [];
+    Promise.allSettled(moves.map((m) => m.finished)).then(pick);
+  }
+
+  $("tong").addEventListener("click", pullSlip);
   $("draw").addEventListener("click", pick);
 
   $("copy").addEventListener("click", async () => {
