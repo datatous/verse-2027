@@ -6,91 +6,157 @@
 <meta name="description" content="2027년 한 해의 말씀을 뽑아 보세요">
 <meta property="og:title" content="2027 말씀뽑기">
 <meta property="og:description" content="2027년 한 해의 말씀을 뽑아 보세요">
+<meta name="theme-color" content="#eae6e0">
+<meta name="color-scheme" content="only light">
 <title>2027 말씀뽑기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang&display=swap">
 <style>
   :root {
-    --bg: #f5f1e8;
-    --paper: #fffdf8;
-    --ink: #2e2b26;
-    --sub: #8a8377;
-    --accent: #3f6b5a;
-    --accent-soft: #dce8e1;
-    --line: #e4ddcf;
+    color-scheme: only light;
+    --desk: #eae6e0;
+    --sheet: #fbf9f4;
+    --ink: #2a2926;
+    --sub: #5c5851;
+    --line: #c9c1b5;
+    --ribbon: #8e3f47;
+    --serif: "Gowun Batang", "Noto Serif KR", "Noto Serif CJK KR", "Nanum Myeongjo", AppleMyungjo, Batang, serif;
+    --sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --pad: clamp(22px, 7vw, 32px);
+    --lift: 0 1px 2px rgba(42, 41, 38, .08), 0 14px 28px -16px rgba(42, 41, 38, .28);
   }
   * { box-sizing: border-box; }
-  html, body { height: 100%; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   body {
     margin: 0;
-    background:
-      radial-gradient(1200px 600px at 50% -10%, #fbf7ee 0%, transparent 60%),
-      var(--bg);
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 16px 16px 28px;
+    display: flex; flex-direction: column; justify-content: center;
+    background: var(--desk);
     color: var(--ink);
-    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-    display: flex; align-items: center; justify-content: center;
-    padding: 24px 16px;
+    font: 400 16px/1.6 var(--sans);
+    word-break: keep-all; overflow-wrap: break-word;
   }
-  main { width: min(460px, 100%); text-align: center; }
-
-  .eyebrow {
-    display: inline-block; font-size: 12px; letter-spacing: .18em;
-    color: var(--accent); background: var(--accent-soft);
-    padding: 6px 12px; border-radius: 999px; margin: 0 0 16px;
+  /* Fills one phone screen, and grows with a long verse instead of clipping it */
+  main {
+    width: min(440px, 100%);
+    min-height: min(100vh - 44px, 820px);
+    min-height: min(100svh - 44px, 820px);
+    margin: 0 auto;
+    display: flex; flex-direction: column;
   }
-  h1 { font-size: 26px; font-weight: 700; margin: 0 0 6px; letter-spacing: -.01em; }
-  .lead { font-size: 14px; color: var(--sub); margin: 0 0 28px; }
 
+  /* The sheet: blank space gathers at the top, the words settle at the bottom */
   .card {
-    position: relative;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 20px;
-    padding: 40px 26px 30px;
-    min-height: 260px;
-    box-shadow: 0 10px 30px rgba(60, 50, 30, .08);
-    display: flex; flex-direction: column; justify-content: center; gap: 14px;
+    position: relative; overflow: hidden;
+    flex: 1 0 auto;
+    display: flex; flex-direction: column;
+    min-height: 400px;
+    min-height: clamp(280px, 118vw, min(520px, 100svh - 168px));
+    padding: 26px var(--pad) 30px;
+    background: var(--sheet);
+    border-radius: 2px;
+    box-shadow: var(--lift);
   }
-  .card::before {
-    content: "“"; position: absolute; top: 6px; left: 18px;
-    font-size: 64px; line-height: 1; color: var(--accent-soft); font-family: Georgia, serif;
-  }
+  h1 { margin: 0; font: 400 16px/1.5 var(--serif); }
+
+  /* The invitation and the verse share one slot; the hint and the reference share the caption below it */
+  .placeholder, .verse { margin: auto 0 0; padding-top: 64px; }
+  .lead { margin: 0; font: 400 clamp(27px, 7.7vw, 34px)/1.5 var(--serif); letter-spacing: -.02em; }
   .verse {
-    font-size: 19px; line-height: 1.75; word-break: keep-all;
-    margin: 0; animation: fade .5s ease;
+    font: 400 clamp(22px, 6.4vw, 28px)/1.7 var(--serif); letter-spacing: -.01em;
+    text-wrap-style: pretty;
+    animation: rise .7s ease .1s both;
   }
-  .ref {
-    font-size: 14px; color: var(--accent); font-weight: 600; margin: 0;
-    animation: fade .5s ease .1s both;
+  .hint, .ref { margin: 18px 0 0; color: var(--sub); }
+  .ref { font-family: var(--serif); animation: rise .7s ease .3s both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* Bible ribbon marker: peeks out at first, drops to full length once a verse is drawn */
+  .ribbon {
+    position: absolute; top: 0; right: var(--pad);
+    width: 9px; height: 104px;
+    background: var(--ribbon);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - 6px));
+    transform: translateY(-48px);
+    transition: transform .8s cubic-bezier(.2, .7, .2, 1);
+    pointer-events: none;
   }
-  .placeholder { color: var(--sub); font-size: 15px; margin: 0; }
-  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .placeholder[hidden] ~ .ribbon { transform: none; }
 
   button {
-    width: 100%; padding: 15px; border: 0; border-radius: 12px;
-    font-size: 16px; font-weight: 600; font-family: inherit; cursor: pointer;
-    transition: transform .08s ease, opacity .2s ease;
+    margin: 0; border: 0; background: none; color: inherit;
+    font: inherit; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
   }
-  button:active { transform: scale(.98); }
-  #draw { margin-top: 22px; background: var(--accent); color: #fff; }
-  #copy { margin-top: 10px; background: transparent; color: var(--ink); border: 1px solid var(--line); }
-  #copy:disabled { opacity: .45; cursor: default; }
+  button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  #draw {
+    width: 100%; min-height: 56px; margin-top: 18px; padding: 12px 20px;
+    border-radius: 4px;
+    background: var(--ink); color: var(--sheet);
+    font-size: 17px; font-weight: 600;
+    transition: background-color .4s ease, color .4s ease, box-shadow .4s ease;
+  }
+  #draw:active { opacity: .82; }
+  /* After a draw the button steps back so the verse stays the strongest thing on screen */
+  .card:has(.placeholder[hidden]) ~ #draw {
+    background: transparent; color: var(--ink);
+    box-shadow: inset 0 0 0 1px rgba(42, 41, 38, .3);
+  }
 
-  .note { font-size: 12px; color: var(--sub); margin: 24px 0 0; line-height: 1.7; }
+  /* Secondary actions: text only, and out of sight until there is a verse to act on */
+  .more { display: flex; margin-top: 4px; }
+  .quiet {
+    flex: 1 1 0; min-height: 48px; padding: 8px 12px; line-height: 1.4;
+    transition: opacity .6s ease .3s;
+  }
+  .quiet:disabled { opacity: 0; visibility: hidden; }
+  .quiet:active { color: var(--sub); }
+
+  /* Slot for the save-image button: collapses while empty, shares the row once filled */
+  .save-slot { flex: 1 1 0; display: flex; }
+  .save-slot:empty { display: none; }
+  .save-slot .quiet { background: linear-gradient(var(--line), var(--line)) left center / 1px 16px no-repeat; }
+
+  /* Share image preview: holds a 4:5 sheet so nothing jumps when the image arrives */
+  .share-card {
+    width: 100%; aspect-ratio: 4 / 5; margin: 16px 0 0; overflow: hidden;
+    background: var(--sheet); border-radius: 2px; box-shadow: var(--lift);
+  }
+  .share-card:empty { background: none; box-shadow: inset 0 0 0 1px var(--line); }
+  .share-card > img, .share-card > canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+  .note { margin: 14px 0 0; padding: 0 var(--pad); color: var(--sub); font-size: 14px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <span class="eyebrow">2027</span>
-  <h1>말씀뽑기</h1>
-  <p class="lead">한 해의 말씀을 하나 뽑아 보세요</p>
-
-  <div class="card" aria-live="polite">
-    <p class="placeholder" id="placeholder">아래 버튼을 누르면 말씀이 나와요</p>
+  <div class="card" id="card" aria-live="polite">
+    <h1>2027 말씀뽑기</h1>
+    <div class="placeholder" id="placeholder">
+      <p class="lead">한 해의 말씀을<br>하나 뽑아 보세요</p>
+      <p class="hint">아래 버튼을 누르면 말씀이 나와요</p>
+    </div>
     <p class="verse" id="verse" hidden></p>
     <p class="ref" id="ref" hidden></p>
+    <span class="ribbon" aria-hidden="true"></span>
   </div>
 
   <button id="draw">말씀 뽑기</button>
-  <button id="copy" disabled>말씀 복사하기</button>
+  <div class="more">
+    <button id="copy" class="quiet" disabled>말씀 복사하기</button>
+    <div class="save-slot" id="save-slot"><button id="save" class="quiet" disabled>이미지 저장</button></div>
+  </div>
+
+  <!-- Share image preview: put the generated <img> or <canvas> inside, then remove `hidden`. -->
+  <figure class="share-card" id="share-card" hidden></figure>
 
   <p class="note">
     뽑은 말씀은 이 기기 브라우저에 저장되어 다시 열어도 같이 보여요.<br>
@@ -126,7 +192,7 @@
     { ref: "고린도전서 13:13", text: "그런즉 믿음, 소망, 사랑, 이 세 가지는 항상 있을 것인데 그 중의 제일은 사랑이라" },
     { ref: "갈라디아서 5:22-23", text: "오직 성령의 열매는 사랑과 희락과 화평과 오래 참음과 자비와 양선과 충성과 온유와 절제니" },
     { ref: "요한복음 15:5", text: "나는 포도나무요 너희는 가지라 사람이 내 안에, 내가 그 안에 거하면 그는 열매를 많이 맺나니 너희는 나를 떠나서는 아무것도 할 수 없느니라" },
-    { ref: "로마서 12:12", text: "소망 중에 즐거워하고 환난 중에 참고 기도를 쉬지 말라" },
+    { ref: "로마서 12:12", text: "소망 중에 즐거워하고 환난 중에 참고 기도에 항상 힘쓰며" },
     { ref: "히브리서 11:1", text: "믿음은 바라는 것들의 실상이요 보이지 않는 것들의 증거니" },
     { ref: "여호수아 1:9", text: "내가 네게 명령하지 아니하였느냐 마음을 강하게 가지며 담대히 하라 두려워하지 말며 놀라지 말라 네가 어디로 가든지 네 하나님 여호와가 너와 함께 하느니라" },
     { ref: "시편 118:24", text: "이날은 여호와께서 정하신 날이라 우리가 이날에 즐거워하고 기뻐하리로다" }
@@ -134,6 +200,7 @@
 
   const KEY = "verse2027-pick";
   const $ = (id) => document.getElementById(id);
+  const shareCard = $("share-card");
   let current = null;
 
   function show(v) {
@@ -148,6 +215,7 @@
     $("draw").textContent = "다시 뽑기";
     $("copy").disabled = false;
     $("copy").textContent = "말씀 복사하기";
+    $("save").disabled = false;
   }
 
   function pick() {
@@ -168,9 +236,84 @@
     }
   });
 
+  // Build a 1080x1350 (4:5) share image on a canvas, using the same sheet look
+  function wrapLines(ctx, text, maxWidth) {
+    const words = text.split(" ");
+    const lines = [];
+    let line = "";
+    for (const w of words) {
+      const next = line ? line + " " + w : w;
+      if (ctx.measureText(next).width > maxWidth && line) { lines.push(line); line = w; }
+      else line = next;
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  async function renderCard(v) {
+    const W = 1080, H = 1350, PAD = 110;
+    try { await document.fonts.load('400 66px "Gowun Batang"'); } catch (e) {}
+    const canvas = document.createElement("canvas");
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext("2d");
+    const serif = '"Gowun Batang", "Noto Serif KR", "Noto Serif CJK KR", serif';
+
+    ctx.fillStyle = "#fbf9f4";
+    ctx.fillRect(0, 0, W, H);
+    // Ribbon marker, top right
+    ctx.fillStyle = "#8e3f47";
+    ctx.fillRect(W - PAD - 26, 0, 26, 300);
+
+    ctx.textBaseline = "top";
+    ctx.fillStyle = "#5c5851";
+    ctx.font = '400 40px ' + serif;
+    ctx.fillText("2027 말씀뽑기", PAD, PAD);
+
+    ctx.fillStyle = "#2a2926";
+    ctx.font = '400 66px ' + serif;
+    const lines = wrapLines(ctx, v.text, W - PAD * 2);
+    const lh = 66 * 1.7;
+    const blockH = lines.length * lh;
+    let y = (H - blockH) / 2 - 40;
+    lines.forEach((ln, i) => ctx.fillText(ln, PAD, y + i * lh));
+
+    ctx.fillStyle = "#5c5851";
+    ctx.font = '400 40px ' + serif;
+    ctx.fillText("— " + v.ref, PAD, y + blockH + 56);
+    return canvas;
+  }
+
+  function toPng(canvas) {
+    return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+  }
+
+  $("save").addEventListener("click", async () => {
+    if (!current) return;
+    const canvas = await renderCard(current);
+    shareCard.replaceChildren(canvas);
+    shareCard.hidden = false;
+    const blob = await toPng(canvas);
+    if (!blob) return;
+    const file = new File([blob], "2027-말씀뽑기.png", { type: "image/png" });
+    // Phones: open the system share sheet (KakaoTalk etc.) when files can be shared
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: "2027 말씀뽑기" }); return; }
+      catch (e) { if (e.name === "AbortError") return; }
+    }
+    // Otherwise download the PNG (desktop); the preview stays below for long-press save
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "2027-말씀뽑기.png";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  });
+
   // Restore the last drawn verse on this browser
   const saved = localStorage.getItem(KEY);
   if (saved !== null && VERSES[Number(saved)]) show(VERSES[Number(saved)]);
+
+  // Load the glyphs of every verse up front so a drawn verse never flashes in a fallback font
+  if (document.fonts) document.fonts.load('400 24px "Gowun Batang"', VERSES.map((v) => v.text + v.ref).join("")).catch(() => {});
 </script>
 </body>
 </html>
