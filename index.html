@@ -204,6 +204,13 @@
 
   .note { margin: 14px 0 0; padding: 0 var(--pad); color: var(--sub); font-size: 14px; }
 
+  /* Church name: a faint signature that happens to be a link, not styled as one */
+  .church {
+    align-self: flex-start; margin: 20px 0 -16px; padding: 12px var(--pad);
+    color: #8f887c; font: 400 12px/1.4 var(--serif); text-decoration: none;
+  }
+  .church:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
@@ -303,6 +310,7 @@
     버튼을 누를 때마다 말씀이 무작위로 뽑혀요.<br>
     본문은 개역한글입니다.
   </p>
+  <a class="church" id="church-name" href="https://cafe.naver.com/urichurchgood" target="_blank" rel="noopener">대전 우리감리교회</a>
 </main>
 
 <script>
@@ -431,6 +439,10 @@
     ctx.fillStyle = "#5c5851";
     ctx.font = '400 40px ' + serif;
     ctx.fillText("— " + v.ref, PAD, y + blockH + 56);
+    // Church name, fainter still than on the page
+    ctx.fillStyle = "#b3ab9e";
+    ctx.font = '400 24px ' + serif;
+    ctx.fillText($("church-name").textContent, PAD, H - 80 - 24);
     return canvas;
   }
 
