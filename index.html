@@ -93,19 +93,39 @@
     -webkit-tap-highlight-color: transparent;
   }
   button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  /* The draw box: tap it to pull one slip out */
+  .tong {
+    position: relative; display: block; width: 180px; height: 150px;
+    margin: 34px auto 0; padding: 0;
+  }
+  .tong .body {
+    position: absolute; left: 14px; bottom: 0; width: 152px; height: 96px;
+    background: var(--ink); border-radius: 6px 6px 12px 12px;
+    box-shadow: var(--lift);
+  }
+  .tong .lid {
+    position: absolute; left: 0; top: 40px; width: 180px; height: 22px;
+    background: var(--ink); border-radius: 4px;
+  }
+  .tong .slip {
+    position: absolute; left: 56px; top: 4px; width: 68px; height: 46px;
+    background: var(--sheet); border-radius: 2px;
+    box-shadow: 0 1px 2px rgba(42, 41, 38, .2);
+    transform: rotate(-5deg);
+    transition: transform .5s cubic-bezier(.2, .7, .2, 1);
+  }
+  .tong:hover .slip, .tong:focus-visible .slip { transform: translateY(-10px) rotate(-5deg); }
+  .tong:active .slip { transform: translateY(-14px) rotate(-3deg); }
+  .tong:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; border-radius: 4px; }
+  .tong-label { margin: 10px 0 0; text-align: center; color: var(--sub); font-size: 14px; }
+
+  /* Redraw: a small text link, so the verse stays the strongest thing on screen */
   #draw {
-    width: 100%; min-height: 56px; margin-top: 18px; padding: 12px 20px;
-    border-radius: 4px;
-    background: var(--ink); color: var(--sheet);
-    font-size: 17px; font-weight: 600;
-    transition: background-color .4s ease, color .4s ease, box-shadow .4s ease;
+    display: block; margin: 14px auto 0; min-height: 44px; padding: 8px 12px;
+    color: var(--sub); font-size: 14px; text-decoration: underline;
+    text-underline-offset: 3px;
   }
-  #draw:active { opacity: .82; }
-  /* After a draw the button steps back so the verse stays the strongest thing on screen */
-  .card:has(.placeholder[hidden]) ~ #draw {
-    background: transparent; color: var(--ink);
-    box-shadow: inset 0 0 0 1px rgba(42, 41, 38, .3);
-  }
+  #draw:active { color: var(--ink); }
 
   /* Secondary actions: text only, and out of sight until there is a verse to act on */
   .more { display: flex; margin-top: 4px; }
@@ -142,14 +162,20 @@
     <h1>2027 말씀뽑기</h1>
     <div class="placeholder" id="placeholder">
       <p class="lead">한 해의 말씀을<br>하나 뽑아 보세요</p>
-      <p class="hint">아래 버튼을 누르면 말씀이 나와요</p>
+      <p class="hint">통 안에서 말씀 한 장을 뽑아 보세요</p>
+      <button id="tong" class="tong" aria-label="뽑기 통에서 말씀 뽑기">
+        <span class="slip"></span>
+        <span class="body"></span>
+        <span class="lid"></span>
+      </button>
+      <p class="tong-label">통을 눌러 뽑기</p>
     </div>
     <p class="verse" id="verse" hidden></p>
     <p class="ref" id="ref" hidden></p>
     <span class="ribbon" aria-hidden="true"></span>
   </div>
 
-  <button id="draw">말씀 뽑기</button>
+  <button id="draw" hidden>다시 뽑기</button>
   <div class="more">
     <button id="copy" class="quiet" disabled>말씀 복사하기</button>
     <div class="save-slot" id="save-slot"><button id="save" class="quiet" disabled>이미지 저장</button></div>
@@ -211,7 +237,7 @@
     ["verse", "ref"].forEach((id) => { const el = $(id); el.style.animation = "none"; el.offsetHeight; el.style.animation = ""; });
     $("verse").textContent = v.text;
     $("ref").textContent = "— " + v.ref;
-    $("draw").textContent = "다시 뽑기";
+    $("draw").hidden = false;
     $("copy").disabled = false;
     $("copy").textContent = "말씀 복사하기";
     $("save").disabled = false;
@@ -222,6 +248,7 @@
     show(VERSES[i]);
   }
 
+  $("tong").addEventListener("click", pick);
   $("draw").addEventListener("click", pick);
 
   $("copy").addEventListener("click", async () => {
